@@ -1,0 +1,4 @@
+DEFAULT_PORTS = "1-1024"
+TIMEOUT = 1
+REPORT_FOLDER = "reports"
+LOG_FOLDER = "logs"
