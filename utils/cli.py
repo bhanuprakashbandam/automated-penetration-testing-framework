@@ -66,4 +66,16 @@ class CLI:
             help="Display previous assessment history"
         )
 
+        parser.add_argument(
+            "--wifi",
+            action="store_true",
+            help="Run Passive Wi-Fi Security Assessment (Wireless interfaces & nearby network scan)"
+        )
+
+        parser.add_argument(
+            "--wifi-interface",
+            help="Specific wireless interface name for Wi-Fi assessment (e.g. 'Wi-Fi' or 'wlan0')"
+        )
+
+
         return parser.parse_args()

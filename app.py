@@ -79,8 +79,9 @@ class PenTestFramework:
             print("4. Vulnerability & Security Assessment (Recon + Vuln Scan)")
             print("5. Web Application Security Assessment")
             print("6. Password Policy & Strength Assessment")
-            print("7. View Assessment History")
-            print("8. Exit")
+            print("7. Wi-Fi Security Assessment (Passive Interface & Network Scan)")
+            print("8. View Assessment History")
+            print("9. Exit")
 
             try:
                 choice = input("\nEnter Choice : ").strip()
@@ -186,21 +187,42 @@ class PenTestFramework:
 
             elif choice == "7":
                 try:
+                    iface_input = input("\nEnter Wireless Interface Name (or press Enter for default): ").strip() or None
+                    print(f"\n[+] Executing Passive Wi-Fi Security Assessment...")
+                    wifi_adapter = self.manager.get_adapter("wifi_assessment")
+                    if wifi_adapter:
+                        result = wifi_adapter.execute(interface=iface_input)
+                        wifi_adapter.assessment.print_results(result)
+                    else:
+                        print("[-] Wi-Fi assessment adapter is not registered.")
+                except Exception as e:
+                    print(f"\n[-] Error during Wi-Fi Assessment: {e}")
+
+            elif choice == "8":
+                try:
                     target_filter = input("\nEnter Target to filter by (or press Enter for all): ").strip() or None
                     self.view_history(target=target_filter)
                 except Exception as e:
                     print(f"\n[-] Error querying assessment history: {e}")
 
-            elif choice == "8":
+            elif choice == "9":
                 print("\nExiting Framework. Goodbye!")
                 break
             else:
-                print("[-] Invalid choice. Please select 1 through 8.")
+                print("[-] Invalid choice. Please select 1 through 9.")
 
     def run_cli(self, args):
         """Handle direct command-line execution when arguments are passed."""
         if args.history:
             self.view_history(target=args.target)
+            return
+
+        if args.wifi:
+            print(f"\n[+] Direct CLI: Running Passive Wi-Fi Security Assessment")
+            wifi_adapter = self.manager.get_adapter("wifi_assessment")
+            if wifi_adapter:
+                result = wifi_adapter.execute(interface=args.wifi_interface)
+                wifi_adapter.assessment.print_results(result)
             return
 
         if args.network:
@@ -256,7 +278,8 @@ if __name__ == "__main__":
 
     framework = PenTestFramework()
 
-    if parsed_args and (parsed_args.target or parsed_args.network or parsed_args.password or parsed_args.vuln or parsed_args.complete or parsed_args.web or parsed_args.history):
+    if parsed_args and (parsed_args.target or parsed_args.network or parsed_args.password or parsed_args.vuln or parsed_args.complete or parsed_args.web or parsed_args.history or parsed_args.wifi):
         framework.run_cli(parsed_args)
     else:
         framework.menu()
+

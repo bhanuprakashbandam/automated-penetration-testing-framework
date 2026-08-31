@@ -6,6 +6,7 @@ from core.adapters.network_adapter import NetworkAdapter
 from core.adapters.vulnerability_adapter import VulnerabilityAdapter
 from core.adapters.web_adapter import WebAdapter
 from core.adapters.password_adapter import PasswordAdapter
+from core.adapters.wifi_adapter import WiFiAdapter
 from core.logger_adapter import LoggerAdapter
 from core.persistence import PersistenceManager
 from core.assessment import Assessment
@@ -19,7 +20,8 @@ class AssessmentManager:
     """
     Central orchestrator for the Unified Penetration Testing Framework.
     Coordinates end-to-end security assessments across Part 1 (Reconnaissance),
-    Part 2 (Vulnerability Analysis), and Part 3 (Evidence, Risk, Remediation & Unified Reporting).
+    Part 2 (Vulnerability Analysis), Part 3 (Evidence, Risk, Remediation & Unified Reporting),
+    and Part 4 (Passive Wireless Security Assessment).
     """
 
     def __init__(self, db_file: str = None):
@@ -33,6 +35,7 @@ class AssessmentManager:
         self.register_adapter(VulnerabilityAdapter(db_file=db_file))
         self.register_adapter(WebAdapter())
         self.register_adapter(PasswordAdapter())
+        self.register_adapter(WiFiAdapter(db_file=db_file))
 
     def register_adapter(self, adapter: BaseAdapter):
         """Register a module adapter."""
@@ -139,6 +142,18 @@ class AssessmentManager:
         if pwd_adapter:
             return pwd_adapter.execute(target=target, password=password, service=service, policy=policy)
         raise RuntimeError("Password assessment adapter is not registered.")
+
+    def run_wifi_assessment(
+        self,
+        interface: Optional[str] = None,
+        target: str = "Local Wireless Environment"
+    ) -> Dict[str, Any]:
+        """Run passive Wi-Fi security and configuration assessment."""
+        wifi_adapter = self.adapters.get("wifi_assessment")
+        if wifi_adapter:
+            return wifi_adapter.execute(interface=interface, target=target)
+        raise RuntimeError("Wi-Fi assessment adapter is not registered.")
+
 
     # -------------------------------------------------------------
     # Part 3 Methods (Complete End-to-End Network Assessment Lifecycle)
