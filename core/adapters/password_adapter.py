@@ -1,7 +1,7 @@
 from typing import Dict, Any, Optional
 from core.interfaces import BaseAdapter
 from modules.password_assessment.password_assessment import PasswordAssessment
-from modules.network_recon.logger import Logger
+from core.logger_adapter import LoggerAdapter
 
 
 class PasswordAdapter(BaseAdapter):
@@ -11,7 +11,7 @@ class PasswordAdapter(BaseAdapter):
 
     def __init__(self):
         self.assessment = PasswordAssessment()
-        self.logger = Logger()
+        self.logger = LoggerAdapter()
 
     def name(self) -> str:
         return "password_assessment"
@@ -53,6 +53,11 @@ class PasswordAdapter(BaseAdapter):
                 "status": "success",
                 "target": target,
                 "service": service,
+                "assets": [],
+                "findings": [],
+                "evidence": [],
+                "errors": [],
+                "metadata": {"service": service, "target": target},
                 "results": results
             }
         except Exception as err:
@@ -60,5 +65,13 @@ class PasswordAdapter(BaseAdapter):
             return {
                 "status": "error",
                 "target": target,
-                "error": str(err)
+                "error": str(err),
+                "errors": [str(err)],
+                "assets": [],
+                "findings": [],
+                "evidence": [],
+                "metadata": {"service": service, "target": target}
             }
+
+
+__all__ = ["PasswordAdapter"]

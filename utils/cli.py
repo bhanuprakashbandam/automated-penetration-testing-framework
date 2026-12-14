@@ -77,5 +77,16 @@ class CLI:
             help="Specific wireless interface name for Wi-Fi assessment (e.g. 'Wi-Fi' or 'wlan0')"
         )
 
+        parser.add_argument(
+            "--mobile",
+            action="store_true",
+            help="Run Defensive Android Mobile Security Assessment (ADB Device, OS & App Audit)"
+        )
+
+        parser.add_argument(
+            "--mobile-device",
+            help="Specific Android device serial/ID for mobile assessment"
+        )
+
 
         return parser.parse_args()
